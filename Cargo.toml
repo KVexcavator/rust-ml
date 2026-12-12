@@ -1,0 +1,25 @@
+[workspace]
+members = [
+    "classical-ml",
+    "data-pipeline",
+    "deep-learning",
+    "model-server",
+    "nlp",
+    "rust-ml-cli",
+]
+
+resolver = "2"
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+burn = {version = "0.22.1", features = ["ndarray"]}
+candle-core = "0.11.1"
+linfa = "0.9.0"
+mdarray = "0.8.1"
+polars = {version = "0.55.2", features = ["lazy", "csv", "parquet"]}
+rayon = "1.12.0"
+serde = {version = "1.0.230", features = ["derive"]}
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tokio = {version = "1.54.2" , features = ["full"]}

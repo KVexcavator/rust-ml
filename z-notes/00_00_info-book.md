@@ -5,6 +5,7 @@ Ctrl + E	Перейти в конец строки
 ===
 cargo test -p data-pipeline
 cargo build -p data-pipeline
+cargo run -p rust-ml-cli
 ===
 01 БАЗА Rust для проекта
 ---

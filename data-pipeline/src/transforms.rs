@@ -3,7 +3,7 @@ use crate::PipelineError;
 
 // удаляет все строки, в которых Customer ID имеет значение null
 pub fn drop_missing_customers(lf: LazyFrame) -> LazyFrame {
-    lf.filter(col("Costomer ID").is_not_null())
+    lf.filter(col("Customer ID").is_not_null())
 }
 
 // удаляет счета на аннулирование, а также строки с неположительным количеством или неположительной ценой
@@ -78,8 +78,8 @@ pub fn extract_date_features(lf: LazyFrame) -> LazyFrame {
 */
 
 pub fn build_customer_features(lf: LazyFrame) -> Result<DataFrame, PipelineError> {
-    let costomer_df = lf
-        .group_by([col("Costomer ID")])
+    let customer_df = lf
+        .group_by([col("Customer ID")])
         .agg([
             col("revenue").sum().alias("total_revenue"),
             col("Invoice").n_unique().alias("num_invoices"),
@@ -94,5 +94,5 @@ pub fn build_customer_features(lf: LazyFrame) -> Result<DataFrame, PipelineError
         )
         .collect()?;
 
-    Ok(costomer_df)
+    Ok(customer_df)
 }

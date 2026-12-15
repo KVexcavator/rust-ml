@@ -1,3 +1,7 @@
+pub mod loader;
+pub mod transforms;
+pub mod pipeline;
+
 use thiserror::Error;  
 use ndarray::Array1;
 use rayon::prelude::*;
@@ -10,6 +14,7 @@ pub struct TransactionRecord {
     pub stock_code: String,
     pub description: String,
     pub quantity: i32,
+    pub invoice_date: String,
     pub unit_price: f64,
     pub customer_id: Option<u64>,
     pub country: String,
@@ -23,6 +28,10 @@ pub enum PipelineError {
     ZeroRange,
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
+    #[error("Polars error: {0}")]
+    Polars(#[from] polars::error::PolarsError),
+    #[error("Schema error: expected collumn '{0}' not fund")]
+    MissingCollumn(String),
 }
 
 pub fn normalize_prices(prices: &[f64]) -> Result<Array1<f64>, PipelineError> {
@@ -30,8 +39,8 @@ pub fn normalize_prices(prices: &[f64]) -> Result<Array1<f64>, PipelineError> {
         return  Err(PipelineError::EmptyDataset);
     }
 
-    let min = prices.par_iter().cloned().reduce(|| f64::INFINITY, f64::min);
-    let max = prices.par_iter().cloned().reduce(|| f64::NEG_INFINITY, f64::max);
+    let min = prices.par_iter().copied().reduce(|| f64::INFINITY, f64::min);
+    let max = prices.par_iter().copied().reduce(|| f64::NEG_INFINITY, f64::max);
     let range = max - min;
 
     if range == 0.0 {
@@ -59,10 +68,14 @@ mod tests {
     }
     /*
     assert!((result[0] - 0.0).abs() < 1e-9);
-    элемент массива практически равен нулю(нуля нет в rust)
-    - result[0] - 0.0 — разница между полученным значением и ожидаемым нулём.
-    - .abs() — абсолютное значение (убирает знак минус).
-    - < 1e-9 — проверяем, что разница меньше 0.000000001.
+    это особенность f64 в Rust, ПК не всегда может точно представить десятичные дроби в двоичной системе счисления
+    поэтому для проверки допускается проверка
+    элемент массива практически равен нулю
+    - result[0] - 0.0 — разница между полученным значением и ожидаемым нулём
+    - .abs() — абсолютное значение (убирает знак минус)
+    - < 1e-9 — проверяем, что разница меньше 0.000000001
+    ===
+    assert! проверяет условие, .abs() позволяет сравнивать числа с плавающей точкой с учётом погрешности, а 1e-9 задаёт допустимую погрешность.
     */
     #[test]
     fn test_empty_prices_returns_error() {
